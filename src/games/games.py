@@ -1,85 +1,74 @@
+import random
+
 class Games:
     def piedra_papel_tijera(self, jugador1, jugador2):
-        """
-        Determina el ganador del juego piedra, papel o tijera.
-        
-        Args:
-            jugador1 (str): Elección del jugador 1 ("piedra", "papel", "tijera")
-            jugador2 (str): Elección del jugador 2 ("piedra", "papel", "tijera")
-            
-        Returns:
-            str: "jugador1", "jugador2" o "empate"
-            
-        Reglas:
-            - Piedra vence a tijera
-            - Tijera vence a papel
-            - Papel vence a piedra
-        """
-        pass
-    
-    def adivinar_numero_pista(self, numero_secreto, intento):
-        """
-        Proporciona pistas para un juego de adivinanza de números.
-        
-        Args:
-            numero_secreto (int): El número que se debe adivinar
-            intento (int): El número propuesto por el jugador
-            
-        Returns:
-            str: "correcto", "muy alto" o "muy bajo"
-        """
-        pass
-    
+        opciones = ["piedra", "papel", "tijera"]
+        j1 = jugador1.lower()
+        j2 = jugador2.lower()
+
+        if j1 not in opciones or j2 not in opciones:
+            return "invalid"
+
+        if j1 == j2:
+            return "empate"
+        if (j1 == "piedra" and j2 == "tijera") or \
+           (j1 == "papel" and j2 == "piedra") or \
+           (j1 == "tijera" and j2 == "papel"):
+            return "jugador1"
+        return "jugador2"
+
+    def adivinar_numero_pista(self, secreto, intento):
+        if intento == secreto:
+            return "correcto"
+        elif intento > secreto:
+            return "muy alto"
+        else:
+            return "muy bajo"
+
     def ta_te_ti_ganador(self, tablero):
-        """
-        Verifica si hay un ganador en un tablero de tic-tac-toe.
-        
-        Args:
-            tablero (list): Matriz 3x3 con valores "X", "O" o " " (espacio vacío)
-            
-        Returns:
-            str: "X", "O", "empate" o "continua"
-            
-        Ejemplo:
-            [["X", "X", "X"],
-             ["O", "O", " "],
-             [" ", " ", " "]] -> "X"
-        """
-        pass
-    
-    def generar_combinacion_mastermind(self, longitud, colores_disponibles):
-        """
-        Genera una combinación aleatoria para el juego Mastermind.
-        
-        Args:
-            longitud (int): Número de posiciones en la combinación
-            colores_disponibles (list): Lista de colores disponibles
-            
-        Returns:
-            list: Combinación de colores de la longitud especificada
-            
-        Ejemplo:
-            generar_combinacion_mastermind(4, ["rojo", "azul", "verde"]) 
-            -> ["rojo", "azul", "rojo", "verde"]
-        """
-        pass
-    
-    def validar_movimiento_torre_ajedrez(self, desde_fila, desde_col, hasta_fila, hasta_col, tablero):
-        """
-        Valida si un movimiento de torre en ajedrez es legal.
-        
-        Args:
-            desde_fila (int): Fila inicial (0-7)
-            desde_col (int): Columna inicial (0-7)
-            hasta_fila (int): Fila destino (0-7)
-            hasta_col (int): Columna destino (0-7)
-            tablero (list): Matriz 8x8 representando el tablero
-            
-        Returns:
-            bool: True si el movimiento es válido, False si no
-            
-        Reglas:
-            - La torre se mueve horizontal o verticalmente
-            - No puede saltar sobre otras piezas
-        """
-        pass
+        # Filas y columnas
+        for i in range(3):
+            if tablero[i][0] != " " and tablero[i][0] == tablero[i][1] == tablero[i][2]:
+                return tablero[i][0]
+            if tablero[0][i] != " " and tablero[0][i] == tablero[1][i] == tablero[2][i]:
+                return tablero[0][i]
+
+        # Diagonales
+        if tablero[0][0] != " " and tablero[0][0] == tablero[1][1] == tablero[2][2]:
+            return tablero[0][0]
+        if tablero[0][2] != " " and tablero[0][2] == tablero[1][1] == tablero[2][0]:
+            return tablero[0][2]
+
+        # Empate o continua
+        for fila in tablero:
+            if " " in fila:
+                return "continua"
+        return "empate"
+
+    def generar_combinacion_mastermind(self, longitud, colores):
+        return [random.choice(colores) for _ in range(longitud)]
+
+    def validar_movimiento_torre_ajedrez(self, x1, y1, x2, y2, tablero):
+        # Fuera de rango
+        if not (0 <= x1 < 8 and 0 <= y1 < 8 and 0 <= x2 < 8 and 0 <= y2 < 8):
+            return False
+        # Misma posición
+        if x1 == x2 and y1 == y2:
+            return False
+        # Movimiento válido solo en fila o columna
+        if x1 != x2 and y1 != y2:
+            return False
+
+        # Revisar obstáculos
+        if x1 == x2:  # Moverse en columna
+            paso = 1 if y2 > y1 else -1
+            for j in range(y1 + paso, y2, paso):
+                if tablero[x1][j] != " ":
+                    return False
+        else:  # Moverse en fila
+            paso = 1 if x2 > x1 else -1
+            for i in range(x1 + paso, x2, paso):
+                if tablero[i][y1] != " ":
+                    return False
+
+        return True
